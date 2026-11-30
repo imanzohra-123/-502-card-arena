@@ -43,7 +43,7 @@ export default function GameScreen({ navigation, route }) {
     attemptDraw,
     selectSuit,
     resetGame,
-  } = useGameController({ botCount: 3, onGameOver });
+  } = useGameController({ botCount: 1, onGameOver });
 
   useEffect(() => {
     resetGame();
@@ -99,95 +99,104 @@ export default function GameScreen({ navigation, route }) {
 
   return (
     <Screen>
-      <View style={styles.topBar}>
-        <Text style={styles.roundLabel}>{pendingLabel}</Text>
-        <Text style={styles.turnLabel}>{turnLabel}</Text>
-      </View>
-
-      <View style={styles.scores}>
-        <ScoreBoard
-          players={game.players}
-          activePlayerId={current?.id}
-        />
-      </View>
-
-      <View style={styles.opponents}>
-        {opponents.map((player) => (
-          <PlayerSeat
-            key={player.id}
-            name={player.name}
-            cardCount={player.hand.length}
-            score={player.score}
-            isActive={current?.id === player.id}
-            compact={compactSeats}
-          />
-        ))}
-      </View>
-
-      <View style={styles.table}>
-        <Pile
-          label="Draw"
-          faceDown
-          countLabel={`${game.drawPile.length} left`}
-          onPress={isYourTurn ? attemptDraw : undefined}
-        />
-        <Pile
-          label="Discard"
-          card={discardTop}
-          countLabel={
-            game.namedSuit ? `Named ${game.namedSuit}` : 'Top card'
-          }
-        />
-      </View>
-
-      <View style={styles.bannerWrap}>
-        <ActionBanner message={game.message} tone={game.messageTone} />
-      </View>
-
-      <View style={styles.handHeader}>
-        <Text style={styles.handTitle}>{you?.name || 'You'}</Text>
-        <Text style={styles.handMeta}>{you?.hand.length || 0} cards in hand</Text>
-      </View>
-
       <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.hand}
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
       >
-        {(you?.hand || []).map((card) => (
-          <View key={card.id} style={styles.handCard}>
-            <PlayingCard
-              card={card}
-              selected={selectedId === card.id}
-              showSpecialHint
-              disabled={!isYourTurn}
-              onPress={() => onTapCard(card)}
-            />
-          </View>
-        ))}
-      </ScrollView>
+        <View style={styles.topBar}>
+          <Text style={styles.roundLabel}>{pendingLabel}</Text>
+          <Text style={styles.turnLabel}>{turnLabel}</Text>
+        </View>
 
-      <View style={styles.controls}>
-        <PrimaryButton
-          label="Play Card"
-          onPress={onPlaySelected}
-          disabled={!isYourTurn}
-          style={styles.controlBtn}
-        />
-        <PrimaryButton
-          label={game.pending ? 'Take Penalty' : 'Draw'}
-          variant="ghost"
-          onPress={attemptDraw}
-          disabled={!isYourTurn}
-          style={styles.controlBtn}
-        />
-        <PrimaryButton
-          label="Home"
-          variant="gold"
-          onPress={() => navigation.navigate('Home')}
-          style={styles.controlBtn}
-        />
-      </View>
+        <View style={styles.scores}>
+          <ScoreBoard
+            players={game.players}
+            activePlayerId={current?.id}
+          />
+        </View>
+
+        <View style={styles.opponents}>
+          {opponents.map((player) => (
+            <PlayerSeat
+              key={player.id}
+              name={player.name}
+              cardCount={player.hand.length}
+              score={player.score}
+              isActive={current?.id === player.id}
+              compact={compactSeats}
+            />
+          ))}
+        </View>
+
+        <View style={styles.table}>
+          <Pile
+            label="Draw"
+            faceDown
+            countLabel={`${game.drawPile.length} left`}
+            onPress={isYourTurn ? attemptDraw : undefined}
+          />
+          <Pile
+            label="Discard"
+            card={discardTop}
+            countLabel={
+              game.namedSuit ? `Named ${game.namedSuit}` : 'Top card'
+            }
+          />
+        </View>
+
+        <View style={styles.bannerWrap}>
+          <ActionBanner message={game.message} tone={game.messageTone} />
+        </View>
+
+        <View style={styles.handHeader}>
+          <Text style={styles.handTitle}>{you?.name || 'You'}</Text>
+          <Text style={styles.handMeta}>
+            {you?.hand.length || 0} cards in hand
+          </Text>
+        </View>
+
+        <ScrollView
+          horizontal
+          nestedScrollEnabled
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.hand}
+        >
+          {(you?.hand || []).map((card) => (
+            <View key={card.id} style={styles.handCard}>
+              <PlayingCard
+                card={card}
+                selected={selectedId === card.id}
+                showSpecialHint
+                disabled={!isYourTurn}
+                onPress={() => onTapCard(card)}
+              />
+            </View>
+          ))}
+        </ScrollView>
+
+        <View style={styles.controls}>
+          <PrimaryButton
+            label="Play Card"
+            onPress={onPlaySelected}
+            disabled={!isYourTurn}
+            style={styles.controlBtn}
+          />
+          <PrimaryButton
+            label={game.pending ? 'Take Penalty' : 'Draw'}
+            variant="ghost"
+            onPress={attemptDraw}
+            disabled={!isYourTurn}
+            style={styles.controlBtn}
+          />
+          <PrimaryButton
+            label="Home"
+            variant="gold"
+            onPress={() => navigation.navigate('Home')}
+            style={styles.controlBtn}
+          />
+        </View>
+      </ScrollView>
 
       <SuitPicker
         visible={game.phase === 'awaitingSuit'}
@@ -198,6 +207,12 @@ export default function GameScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: spacing.xl,
+  },
   topBar: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,

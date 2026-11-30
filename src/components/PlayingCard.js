@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import * as Animatable from 'react-native-animatable';
 import { getSpecialLabel, isRedSuit } from '../constants/cards';
 import { colors, radii } from '../constants/theme';
 
@@ -16,17 +17,26 @@ export default function PlayingCard({
 
   if (faceDown || !card) {
     return (
-      <View style={[styles.card, dims, styles.back, selected && styles.selected]}>
+      <Animatable.View
+        animation="fadeIn"
+        duration={400}
+        style={[styles.card, dims, styles.back, selected && styles.selected]}
+      >
         <View style={styles.backPattern}>
           <Text style={styles.backMark}>502</Text>
         </View>
-      </View>
+      </Animatable.View>
     );
   }
 
   const suitColor = isRedSuit(card.suit) ? colors.suitRed : colors.suitBlack;
 
   return (
+    <Animatable.View
+      animation={selected ? 'pulse' : 'fadeInUp'}
+      duration={selected ? 600 : 450}
+      iterationCount={selected ? 'infinite' : 1}
+    >
     <Pressable
       disabled={disabled || !onPress}
       onPress={onPress}
@@ -51,6 +61,7 @@ export default function PlayingCard({
         </View>
       ) : null}
     </Pressable>
+    </Animatable.View>
   );
 }
 

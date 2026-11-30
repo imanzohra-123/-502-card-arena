@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import * as Animatable from 'react-native-animatable';
 import PrimaryButton from '../components/PrimaryButton';
 import Screen from '../components/Screen';
 import { colors, radii, spacing } from '../constants/theme';
@@ -12,15 +13,15 @@ export default function ResultScreen({ navigation, route }) {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.hero}>
+        <Animatable.View animation="zoomIn" duration={650} style={styles.hero}>
           <Text style={styles.kicker}>Match complete</Text>
           <Text style={styles.winner}>{winner} wins</Text>
           <Text style={styles.subtitle}>
             Last player under 502 points takes the arena.
           </Text>
-        </View>
+        </Animatable.View>
 
-        <View style={styles.panel}>
+        <Animatable.View animation="fadeInUp" delay={120} duration={550} style={styles.panel}>
           <Text style={styles.panelTitle}>Final scores</Text>
           {sorted.map((player, index) => (
             <View
@@ -37,9 +38,9 @@ export default function ResultScreen({ navigation, route }) {
               <Text style={styles.playerScore}>{player.score}</Text>
             </View>
           ))}
-        </View>
+        </Animatable.View>
 
-        <View style={styles.actions}>
+        <Animatable.View animation="fadeInUp" delay={220} duration={550} style={styles.actions}>
           <PrimaryButton
             label="Play Again"
             onPress={() =>
@@ -51,7 +52,7 @@ export default function ResultScreen({ navigation, route }) {
             variant="ghost"
             onPress={() => navigation.navigate('Home')}
           />
-        </View>
+        </Animatable.View>
       </ScrollView>
     </Screen>
   );

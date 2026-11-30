@@ -1,4 +1,5 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import * as Animatable from 'react-native-animatable';
 import AppLogo from '../components/AppLogo';
 import PrimaryButton from '../components/PrimaryButton';
 import Screen from '../components/Screen';
@@ -12,11 +13,11 @@ export default function HomeScreen({ navigation }) {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.hero}>
+        <Animatable.View animation="fadeInDown" duration={700} style={styles.hero}>
           <AppLogo />
-        </View>
+        </Animatable.View>
 
-        <View style={styles.actions}>
+        <Animatable.View animation="fadeInUp" delay={150} duration={650} style={styles.actions}>
           <PrimaryButton
             label="Play Game"
             onPress={() =>
@@ -28,17 +29,22 @@ export default function HomeScreen({ navigation }) {
             variant="ghost"
             onPress={() => navigation.navigate('History')}
           />
-        </View>
+        </Animatable.View>
 
-        <View style={styles.panel}>
+        <Animatable.View animation="fadeInUp" delay={280} duration={650} style={styles.panel}>
           <Text style={styles.panelTitle}>How to play</Text>
-          {QUICK_INSTRUCTIONS.map((line) => (
-            <View key={line} style={styles.instructionRow}>
+          {QUICK_INSTRUCTIONS.map((line, index) => (
+            <Animatable.View
+              key={line}
+              animation="fadeInRight"
+              delay={350 + index * 80}
+              style={styles.instructionRow}
+            >
               <View style={styles.dot} />
               <Text style={styles.instruction}>{line}</Text>
-            </View>
+            </Animatable.View>
           ))}
-        </View>
+        </Animatable.View>
       </ScrollView>
     </Screen>
   );

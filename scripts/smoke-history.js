@@ -1,6 +1,8 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getHistoryMode, loadGameHistory, saveGameResult } from '../src/services/scoreHistory';
 
 async function main() {
+  await AsyncStorage.clear();
   console.log('History mode:', getHistoryMode());
   const saved = await saveGameResult({
     winner: 'You',
@@ -13,7 +15,7 @@ async function main() {
   const list = await loadGameHistory();
   if (!list.length) throw new Error('loadGameHistory returned empty after save');
   if (list[0].winner !== 'You') throw new Error('saved winner mismatch');
-  console.log('Local history save/load passed. Records:', list.length);
+  console.log('Persistent history save/load passed. Records:', list.length, 'source:', list[0].source);
 }
 
 main().catch((error) => {

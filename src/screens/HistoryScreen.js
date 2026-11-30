@@ -81,7 +81,7 @@ export default function HistoryScreen({ navigation }) {
         <Text style={styles.subtitle}>
           {mode === 'firestore'
             ? 'Loaded from Firebase Firestore.'
-            : 'Local fallback (add Firebase keys in firebaseConfig.js for cloud save).'}
+            : 'Saved on this device (add Firebase keys in firebaseConfig.js for cloud History).'}
         </Text>
       </View>
 

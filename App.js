@@ -21,12 +21,42 @@ const navTheme = {
   },
 };
 
+function getDemoRoute() {
+  if (typeof window === 'undefined' || !window.location?.search) {
+    return { name: 'Home', params: undefined };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const demo = params.get('demo');
+  if (demo === 'result') {
+    return {
+      name: 'Result',
+      params: {
+        winner: 'You',
+        players: [
+          { name: 'You', score: 180 },
+          { name: 'Omar', score: 520 },
+          { name: 'Sara', score: 505 },
+        ],
+      },
+    };
+  }
+  if (demo === 'game') {
+    return { name: 'Game', params: { gameKey: Date.now() } };
+  }
+  if (demo === 'history') {
+    return { name: 'History', params: undefined };
+  }
+  return { name: 'Home', params: undefined };
+}
+
+const demoRoute = getDemoRoute();
+
 export default function App() {
   return (
     <NavigationContainer theme={navTheme}>
       <StatusBar style="light" />
       <Stack.Navigator
-        initialRouteName="Home"
+        initialRouteName={demoRoute.name}
         screenOptions={{
           headerStyle: { backgroundColor: colors.bgDeep },
           headerTintColor: colors.goldBright,
@@ -44,11 +74,13 @@ export default function App() {
           name="Game"
           component={GameScreen}
           options={{ title: '502 Arena' }}
+          initialParams={demoRoute.name === 'Game' ? demoRoute.params : undefined}
         />
         <Stack.Screen
           name="Result"
           component={ResultScreen}
           options={{ title: 'Results', headerBackVisible: false }}
+          initialParams={demoRoute.name === 'Result' ? demoRoute.params : undefined}
         />
         <Stack.Screen
           name="History"

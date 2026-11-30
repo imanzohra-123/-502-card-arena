@@ -9,6 +9,12 @@ dist/
 web-build/
 expo-env.d.ts
 
+# Firebase emulator
+firestore-debug.log
+firebase-debug.log
+ui-debug.log
+*.log
+
 # Native
 .kotlin/
 *.orig.*

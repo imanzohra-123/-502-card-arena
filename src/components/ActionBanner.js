@@ -1,11 +1,15 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import * as Animatable from 'react-native-animatable';
 import { colors, radii, spacing } from '../constants/theme';
 
 export default function ActionBanner({ message, tone = 'info' }) {
   if (!message) return null;
 
   return (
-    <View
+    <Animatable.View
+      key={message + tone}
+      animation={tone === 'danger' ? 'shake' : 'fadeInDown'}
+      duration={tone === 'danger' ? 500 : 400}
       style={[
         styles.banner,
         tone === 'danger' && styles.danger,
@@ -14,7 +18,7 @@ export default function ActionBanner({ message, tone = 'info' }) {
       ]}
     >
       <Text style={styles.text}>{message}</Text>
-    </View>
+    </Animatable.View>
   );
 }
 
