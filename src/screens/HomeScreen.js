@@ -19,7 +19,9 @@ export default function HomeScreen({ navigation }) {
         <View style={styles.actions}>
           <PrimaryButton
             label="Play Game"
-            onPress={() => navigation.navigate('Game')}
+            onPress={() =>
+              navigation.navigate('Game', { gameKey: Date.now() })
+            }
           />
           <PrimaryButton
             label="Game History"

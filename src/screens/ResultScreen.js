@@ -1,15 +1,11 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import PrimaryButton from '../components/PrimaryButton';
 import Screen from '../components/Screen';
-import { MOCK_PLAYERS } from '../constants/mockData';
 import { colors, radii, spacing } from '../constants/theme';
 
 export default function ResultScreen({ navigation, route }) {
   const winner = route.params?.winner || 'You';
-  const players = route.params?.players || MOCK_PLAYERS.map((player) => ({
-    name: player.name,
-    score: player.score,
-  }));
+  const players = route.params?.players || [];
 
   const sorted = [...players].sort((a, b) => a.score - b.score);
 
@@ -46,7 +42,9 @@ export default function ResultScreen({ navigation, route }) {
         <View style={styles.actions}>
           <PrimaryButton
             label="Play Again"
-            onPress={() => navigation.replace('Game')}
+            onPress={() =>
+              navigation.replace('Game', { gameKey: Date.now() })
+            }
           />
           <PrimaryButton
             label="Back to Home"

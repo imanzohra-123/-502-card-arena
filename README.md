@@ -4,7 +4,7 @@ A React Native (Expo) mobile card game based on the **502** shedding game docume
 
 Full rules from the reference site are in [`RULES.md`](./RULES.md).
 
-**Current phase:** complete UI/UX for Home, Game, Result, and History screens. Screens use mock data. Firebase and full game rules engine are **not** wired yet.
+**Current phase:** UI screens are connected to the 502 rules engine (`src/game/`). Play, draw, specials, scoring, and game-over navigation work locally with bots. Firebase history is **not** wired yet.
 
 ---
 
@@ -111,8 +111,17 @@ You will add a Firebase web config (API key, project id, etc.) when score histor
 
 Reusable pieces live in `src/components/`. Colors live in `src/constants/theme.js`.
 
+## How UI talks to game logic
+
+1. **Home / Play Again** open `Game` with a fresh `gameKey`.
+2. **`useGameController`** holds game state from `createGame()` in `src/game/engine.js`.
+3. Tapping a card or **Play Card** calls `playCard()`; invalid moves return a danger message without changing the discard pile.
+4. **Draw / Take Penalty** calls `drawCard()`.
+5. Playing a Jack opens **SuitPicker**, then `chooseSuit()`.
+6. After your move, bots run through `chooseBotMove` / `applyBotMove`.
+7. When `phase === 'gameOver'`, the controller navigates to **Result** with final scores.
+
 ## Next phase
 
-1. Real 502 game logic in `src/game/`
-2. Connect Game / Result screens to that logic
-3. Firebase Firestore for history (replace mock records)
+1. Firebase Firestore for history (replace mock records)
+2. Optional player-count picker on Home

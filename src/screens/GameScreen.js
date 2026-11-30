@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -13,86 +13,96 @@ import PlayingCard from '../components/PlayingCard';
 import PrimaryButton from '../components/PrimaryButton';
 import ScoreBoard from '../components/ScoreBoard';
 import Screen from '../components/Screen';
-import { getSpecialLabel } from '../constants/cards';
-import {
-  MOCK_DISCARD_TOP,
-  MOCK_HAND,
-  MOCK_OPPONENT_COUNTS,
-  MOCK_PLAYERS,
-} from '../constants/mockData';
+import SuitPicker from '../components/SuitPicker';
+import { getCurrentPlayer, getDiscardTop } from '../game/engine';
+import useGameController from '../game/useGameController';
 import { colors, radii, spacing } from '../constants/theme';
 
-export default function GameScreen({ navigation }) {
+export default function GameScreen({ navigation, route }) {
   const { width } = useWindowDimensions();
-  const [selectedId, setSelectedId] = useState(null);
-  const [hand] = useState(MOCK_HAND);
-  const [discardTop] = useState(MOCK_DISCARD_TOP);
-  const [actionMessage, setActionMessage] = useState(
-    'Your turn — match suit or value, or draw.'
-  );
-  const [actionTone, setActionTone] = useState('info');
+  const gameKey = route.params?.gameKey || 'default';
 
-  const opponents = useMemo(
-    () => MOCK_PLAYERS.filter((player) => !player.isHuman),
-    []
+  const onGameOver = useCallback(
+    (results) => {
+      navigation.replace('Result', results);
+    },
+    [navigation]
   );
-  const you = MOCK_PLAYERS.find((player) => player.isHuman);
-  const selectedCard = hand.find((card) => card.id === selectedId);
+
+  const {
+    game,
+    selectedId,
+    setSelectedId,
+    attemptPlay,
+    attemptDraw,
+    selectSuit,
+    resetGame,
+  } = useGameController({ botCount: 3, onGameOver });
+
+  useEffect(() => {
+    resetGame();
+  }, [gameKey, resetGame]);
+
+  const current = getCurrentPlayer(game);
+  const you = game.players.find((player) => player.isHuman);
+  const opponents = game.players.filter((player) => !player.isHuman);
+  const discardTop = getDiscardTop(game);
+  const isYourTurn = current?.isHuman && game.phase === 'playing';
   const compactSeats = width < 380;
+  const selectedCard = you?.hand.find((card) => card.id === selectedId);
 
   const onSelectCard = (card) => {
-    setSelectedId((current) => (current === card.id ? null : card.id));
-    const special = getSpecialLabel(card);
-    if (special) {
-      setActionTone('gold');
-      setActionMessage(`Selected ${card.rank}${card.suit} — ${special}`);
-    } else {
-      setActionTone('info');
-      setActionMessage(`Selected ${card.rank}${card.suit}`);
+    if (!isYourTurn) {
+      return;
     }
-  };
-
-  const onDraw = () => {
-    setSelectedId(null);
-    setActionTone('info');
-    setActionMessage('Drew 1 card from the draw pile (UI preview).');
+    setSelectedId((currentId) => (currentId === card.id ? null : card.id));
   };
 
   const onPlaySelected = () => {
+    if (!isYourTurn) return;
     if (!selectedCard) {
-      setActionTone('danger');
-      setActionMessage('Select a card from your hand first.');
+      setSelectedId(null);
+      attemptPlay('');
       return;
     }
-    const special = getSpecialLabel(selectedCard);
-    if (special) {
-      setActionTone('gold');
-      setActionMessage(`Played ${selectedCard.rank}${selectedCard.suit}: ${special}`);
-    } else {
-      setActionTone('success');
-      setActionMessage(`Played ${selectedCard.rank}${selectedCard.suit}`);
-    }
+    attemptPlay(selectedCard.id);
   };
 
-  const finishPreview = () => {
-    navigation.replace('Result', {
-      winner: 'You',
-      players: MOCK_PLAYERS.map((player) => ({
-        name: player.name,
-        score: player.score,
-      })),
-    });
+  const onTapCard = (card) => {
+    if (!isYourTurn) return;
+    if (selectedId === card.id) {
+      attemptPlay(card.id);
+      return;
+    }
+    onSelectCard(card);
   };
+
+  let turnLabel = '…';
+  if (game.phase === 'awaitingSuit') turnLabel = 'Choose a suit';
+  else if (game.phase === 'roundOver') turnLabel = 'Round over';
+  else if (game.phase === 'gameOver') turnLabel = 'Game over';
+  else if (current) turnLabel = `Turn: ${current.name}`;
+
+  const pendingLabel = game.pending
+    ? game.pending.type === 'skip'
+      ? 'Skip pending'
+      : `Draw ${game.pending.amount} pending`
+    : game.namedSuit
+      ? `Suit: ${game.namedSuit}`
+      : `Round ${game.round}`;
 
   return (
     <Screen>
       <View style={styles.topBar}>
-        <Text style={styles.roundLabel}>Round preview</Text>
-        <Text style={styles.turnLabel}>Turn: You</Text>
+        <Text style={styles.roundLabel}>{pendingLabel}</Text>
+        <Text style={styles.turnLabel}>{turnLabel}</Text>
       </View>
 
       <View style={styles.scores}>
-        <ScoreBoard players={MOCK_PLAYERS} activePlayerId="you" />
+        <ScoreBoard
+          players={game.players}
+          activePlayerId={current?.id}
+        />
       </View>
 
       <View style={styles.opponents}>
@@ -100,8 +110,9 @@ export default function GameScreen({ navigation }) {
           <PlayerSeat
             key={player.id}
             name={player.name}
-            cardCount={MOCK_OPPONENT_COUNTS[player.id] || 4}
+            cardCount={player.hand.length}
             score={player.score}
+            isActive={current?.id === player.id}
             compact={compactSeats}
           />
         ))}
@@ -111,19 +122,25 @@ export default function GameScreen({ navigation }) {
         <Pile
           label="Draw"
           faceDown
-          countLabel="24 left"
-          onPress={onDraw}
+          countLabel={`${game.drawPile.length} left`}
+          onPress={isYourTurn ? attemptDraw : undefined}
         />
-        <Pile label="Discard" card={discardTop} countLabel="Top card" />
+        <Pile
+          label="Discard"
+          card={discardTop}
+          countLabel={
+            game.namedSuit ? `Named ${game.namedSuit}` : 'Top card'
+          }
+        />
       </View>
 
       <View style={styles.bannerWrap}>
-        <ActionBanner message={actionMessage} tone={actionTone} />
+        <ActionBanner message={game.message} tone={game.messageTone} />
       </View>
 
       <View style={styles.handHeader}>
         <Text style={styles.handTitle}>{you?.name || 'You'}</Text>
-        <Text style={styles.handMeta}>{hand.length} cards in hand</Text>
+        <Text style={styles.handMeta}>{you?.hand.length || 0} cards in hand</Text>
       </View>
 
       <ScrollView
@@ -131,13 +148,14 @@ export default function GameScreen({ navigation }) {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.hand}
       >
-        {hand.map((card) => (
+        {(you?.hand || []).map((card) => (
           <View key={card.id} style={styles.handCard}>
             <PlayingCard
               card={card}
               selected={selectedId === card.id}
               showSpecialHint
-              onPress={() => onSelectCard(card)}
+              disabled={!isYourTurn}
+              onPress={() => onTapCard(card)}
             />
           </View>
         ))}
@@ -147,21 +165,28 @@ export default function GameScreen({ navigation }) {
         <PrimaryButton
           label="Play Card"
           onPress={onPlaySelected}
+          disabled={!isYourTurn}
           style={styles.controlBtn}
         />
         <PrimaryButton
-          label="Draw"
+          label={game.pending ? 'Take Penalty' : 'Draw'}
           variant="ghost"
-          onPress={onDraw}
+          onPress={attemptDraw}
+          disabled={!isYourTurn}
           style={styles.controlBtn}
         />
         <PrimaryButton
-          label="End Preview"
+          label="Home"
           variant="gold"
-          onPress={finishPreview}
+          onPress={() => navigation.navigate('Home')}
           style={styles.controlBtn}
         />
       </View>
+
+      <SuitPicker
+        visible={game.phase === 'awaitingSuit'}
+        onSelect={selectSuit}
+      />
     </Screen>
   );
 }
