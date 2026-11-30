@@ -1,37 +1,61 @@
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { colors } from './src/constants/theme';
+import GameScreen from './src/screens/GameScreen';
+import HistoryScreen from './src/screens/HistoryScreen';
+import HomeScreen from './src/screens/HomeScreen';
+import ResultScreen from './src/screens/ResultScreen';
+
+const Stack = createNativeStackNavigator();
+
+const navTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: colors.bgDeep,
+    card: colors.bgDeep,
+    text: colors.text,
+    border: colors.border,
+    primary: colors.emerald,
+  },
+};
 
 export default function App() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>502 Card Arena</Text>
-      <Text style={styles.subtitle}>
-        Scaffold ready. Gameplay comes in the next phase.
-      </Text>
-      <StatusBar style="auto" />
-    </View>
+    <NavigationContainer theme={navTheme}>
+      <StatusBar style="light" />
+      <Stack.Navigator
+        initialRouteName="Home"
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.bgDeep },
+          headerTintColor: colors.goldBright,
+          headerTitleStyle: { fontWeight: '800' },
+          contentStyle: { backgroundColor: colors.bgDeep },
+          animation: 'fade_from_bottom',
+        }}
+      >
+        <Stack.Screen
+          name="Home"
+          component={HomeScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name="Game"
+          component={GameScreen}
+          options={{ title: '502 Arena' }}
+        />
+        <Stack.Screen
+          name="Result"
+          component={ResultScreen}
+          options={{ title: 'Results', headerBackVisible: false }}
+        />
+        <Stack.Screen
+          name="History"
+          component={HistoryScreen}
+          options={{ title: 'History' }}
+        />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#0f2744',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-  },
-  title: {
-    color: '#f5b942',
-    fontSize: 28,
-    fontWeight: '700',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  subtitle: {
-    color: '#e6e6f0',
-    fontSize: 16,
-    textAlign: 'center',
-    lineHeight: 24,
-  },
-});

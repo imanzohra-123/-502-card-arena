@@ -2,9 +2,9 @@
 
 A React Native (Expo) mobile card game based on the **502** shedding game documented at [SuitSaga Arena](https://502-game.vercel.app/).
 
-**This phase:** project scaffold + rules research only. Gameplay screens and logic are **not** implemented yet.
-
 Full rules from the reference site are in [`RULES.md`](./RULES.md).
+
+**Current phase:** complete UI/UX for Home, Game, Result, and History screens. Screens use mock data. Firebase and full game rules engine are **not** wired yet.
 
 ---
 
@@ -100,11 +100,19 @@ You will add a Firebase web config (API key, project id, etc.) when score histor
 
 ---
 
-## Next phase (not done yet)
+## UI map
 
-1. Home screen (player count, start game, open history)
-2. Game screen with full 502 rules + restart/replay
-3. Score history screen + Firestore save/load
-4. Original UI/UX polish
+| Screen | File | Purpose |
+| --- | --- | --- |
+| Home | `src/screens/HomeScreen.js` | Logo, Play, History, short rules |
+| Game | `src/screens/GameScreen.js` | Table layout, hand, piles, scores (mock) |
+| Result | `src/screens/ResultScreen.js` | Winner + final scores + replay |
+| History | `src/screens/HistoryScreen.js` | Past games list (mock records) |
 
-Do not implement those until this research/scaffold phase is accepted.
+Reusable pieces live in `src/components/`. Colors live in `src/constants/theme.js`.
+
+## Next phase
+
+1. Real 502 game logic in `src/game/`
+2. Connect Game / Result screens to that logic
+3. Firebase Firestore for history (replace mock records)
