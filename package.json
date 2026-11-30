@@ -18,7 +18,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test:game": "esbuild scripts/smoke-entry.js --bundle --platform=node --outfile=/tmp/502-smoke.js && node /tmp/502-smoke.js"
+    "test:game": "npx --yes esbuild scripts/smoke-entry.js --bundle --platform=node --outfile=/tmp/502-smoke.js && node /tmp/502-smoke.js",
+    "test:history": "npx --yes esbuild scripts/smoke-history.js --bundle --platform=node --outfile=/tmp/502-history-smoke.js && node /tmp/502-history-smoke.js"
   },
   "private": true
 }

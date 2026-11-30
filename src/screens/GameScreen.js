@@ -16,6 +16,7 @@ import Screen from '../components/Screen';
 import SuitPicker from '../components/SuitPicker';
 import { getCurrentPlayer, getDiscardTop } from '../game/engine';
 import useGameController from '../game/useGameController';
+import { saveGameResult } from '../services/scoreHistory';
 import { colors, radii, spacing } from '../constants/theme';
 
 export default function GameScreen({ navigation, route }) {
@@ -23,7 +24,12 @@ export default function GameScreen({ navigation, route }) {
   const gameKey = route.params?.gameKey || 'default';
 
   const onGameOver = useCallback(
-    (results) => {
+    async (results) => {
+      try {
+        await saveGameResult(results);
+      } catch (error) {
+        console.warn('Could not save score history', error);
+      }
       navigation.replace('Result', results);
     },
     [navigation]

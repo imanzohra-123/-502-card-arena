@@ -1,7 +1,9 @@
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import PrimaryButton from '../components/PrimaryButton';
 import Screen from '../components/Screen';
-import { MOCK_HISTORY } from '../constants/mockData';
+import { getHistoryMode, loadGameHistory } from '../services/scoreHistory';
 import { colors, radii, spacing } from '../constants/theme';
 
 function formatDate(iso) {
@@ -46,29 +48,66 @@ function HistoryCard({ item }) {
 }
 
 export default function HistoryScreen({ navigation }) {
+  const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const mode = getHistoryMode();
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      setLoading(true);
+      setError('');
+      loadGameHistory()
+        .then((items) => {
+          if (active) setRecords(items);
+        })
+        .catch((err) => {
+          if (active) setError(err?.message || 'Failed to load history');
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
+
   return (
     <Screen>
       <View style={styles.header}>
         <Text style={styles.title}>Game History</Text>
         <Text style={styles.subtitle}>
-          Local preview records. Firebase comes later.
+          {mode === 'firestore'
+            ? 'Loaded from Firebase Firestore.'
+            : 'Local fallback (add Firebase keys in firebaseConfig.js for cloud save).'}
         </Text>
       </View>
 
-      <FlatList
-        data={MOCK_HISTORY}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.list}
-        ListEmptyComponent={
-          <View style={styles.empty}>
-            <Text style={styles.emptyTitle}>No games yet</Text>
-            <Text style={styles.emptyText}>
-              Finished matches will appear here with winner, date, and scores.
-            </Text>
-          </View>
-        }
-        renderItem={({ item }) => <HistoryCard item={item} />}
-      />
+      {loading ? (
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.emerald} size="large" />
+        </View>
+      ) : (
+        <FlatList
+          data={records}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.list}
+          ListEmptyComponent={
+            <View style={styles.empty}>
+              <Text style={styles.emptyTitle}>
+                {error ? 'Could not load history' : 'No games yet'}
+              </Text>
+              <Text style={styles.emptyText}>
+                {error ||
+                  'Finished matches will appear here with winner, date, and scores.'}
+              </Text>
+            </View>
+          }
+          renderItem={({ item }) => <HistoryCard item={item} />}
+        />
+      )}
 
       <View style={styles.footer}>
         <PrimaryButton
@@ -96,6 +135,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     color: colors.textMuted,
     fontSize: 13,
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   list: {
     paddingHorizontal: spacing.xl,
